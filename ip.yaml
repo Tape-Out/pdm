@@ -1,37 +1,46 @@
 name: pdm
 version: 0.1.0
-spec: '0.1'
+spec: '0.3'
 kind: ip
 lang: bsv
 identity:
   slug: pdm-tapeout-bsv
-  display_name: PDM
-  summary: 'A PDM microphone interface: CIC decimation followed by a compensation FIR.'
+  display_name: PDM microphone CIC decimation controller
+  summary: Stereo PDM microphone interface with configurable CIC-2/CIC-3 decimator, DC-blocking HPF, clock divider and overflow detection.
   category: peripheral
   subcategories:
+  - audio
   - pdm
   ip_family: pdm
   integration_profile:
   - apb4-slave
-  maturity: planned
+  maturity: simulated
 contract:
   version: 1
   ctrl:
     shape: flat
     aw: 8
     dw: 32
+  irq:
+  - name: irq
+    kind: level
 params:
-  dataWidth:
+  osr:
     type: int
-    default: 32
-    range:
-    - 1
-    - 32
-    desc: width of the data and mirror registers
+    default: 16
+    range: [8, 64]
+  channels:
+    type: int
+    default: 1
+    range: [1, 2]
 features:
-  invert:
+  order:
+    type: choice
+    values: [cic2, cic3]
+    default: cic3
+  hpf:
     type: bool
-    default: false
+    default: true
 emit:
 - kind: bsv
   package: Pdm
@@ -39,6 +48,9 @@ emit:
   config_type: PdmCfg
   interface: PdmIfc
   ctrl: regs
+  pins:
+  - name: pdm
+    type: PdmPins
 - kind: verilog-flat
   bus: apb4
 deps:
